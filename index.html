@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kewangan UMK (2021-2025)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        umk: {
+                            navy: '#002147',
+                            dark: '#0f172a',
+                            gold: '#d97706',
+                            lightGold: '#f59e0b',
+                            blue: '#1d4ed8',
+                            sky: '#0284c7',
+                            cardBg: '#ffffff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Top Header Bar -->
+    <header class="bg-umk-navy text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="bg-white p-2 rounded-lg flex items-center justify-center shadow">
+                    <i class="fa-solid font-bold text-2xl text-umk-navy flex items-center justify-center w-8 h-8">
+                        <span class="text-xl tracking-tighter font-extrabold text-umk-navy">UMK</span>
+                    </i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">UNIVERSITI MALAYSIA KELANTAN</h1>
+                    <p class="text-xs text-amber-400 font-medium">Laporan Kewangan Executive Dashboard (2021 – 2025)</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> Data Terkemaskini 2026
+                </span>
+                <button onclick="resetFilters()" class="px-3 py-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition border border-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Penapis
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- FILTER BAR / SLICERS -->
+        <section class="glass-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-filter text-umk-gold"></i> Panel Penapis Data (Slicers)
+                </h2>
+                <span id="active-filter-tag" class="text-xs text-slate-500 italic">Menunjukkan semua rekod</span>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                <!-- Slicer Tahun -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Kewangan</label>
+                    <select id="slicer-tahun" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-300 text-slate-800 rounded-lg p-2.5 focus:ring-2 focus:ring-umk-navy focus:border-umk-navy">
+                        <option value="ALL">Semua Tahun (2021-2025)</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <!-- Slicer Bulan -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+                    <select id="slicer-bulan" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-300 text-slate-800 rounded-lg p-2.5 focus:ring-2 focus:ring-umk-navy focus:border-umk-navy">
+                        <option value="ALL">Semua Bulan</option>
+                        <option value="Januari">Januari</option>
+                        <option value="Februari">Februari</option>
+                        <option value="Mac">Mac</option>
+                        <option value="April">April</option>
+                        <option value="Mei">Mei</option>
+                        <option value="Jun">Jun</option>
+                        <option value="Julai">Julai</option>
+                        <option value="Ogos">Ogos</option>
+                        <option value="September">September</option>
+                        <option value="Oktober">Oktober</option>
+                        <option value="November">November</option>
+                        <option value="Disember">Disember</option>
+                    </select>
+                </div>
+
+                <!-- Slicer PTJ -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">PTJ / Fakulti</label>
+                    <select id="slicer-ptj" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-300 text-slate-800 rounded-lg p-2.5 focus:ring-2 focus:ring-umk-navy focus:border-umk-navy">
+                        <option value="ALL">Semua PTJ / Fakulti</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <!-- Slicer Status -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Status Bajet</label>
+                    <select id="slicer-status" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-300 text-slate-800 rounded-lg p-2.5 focus:ring-2 focus:ring-umk-navy focus:border-umk-navy">
+                        <option value="ALL">Semua Status</option>
+                        <option value="Dalam Bajet">Dalam Bajet</option>
+                        <option value="Melebihi Bajet">Melebihi Bajet</option>
+                    </select>
+                </div>
+
+                <!-- Slicer Kategori Belanja -->
+                <div class="sm:col-span-2 md:col-span-4 lg:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Perbelanjaan</label>
+                    <select id="slicer-kategori" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-300 text-slate-800 rounded-lg p-2.5 focus:ring-2 focus:ring-umk-navy focus:border-umk-navy">
+                        <option value="ALL">Semua Kategori</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARIS 1: 8 KPI CARDS GRID -->
+        <section class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3">
+            <!-- Card 1: Revenue -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">JUMLAH PENDAPATAN</div>
+                <div id="kpi-revenue" class="text-base font-extrabold text-slate-900 mt-1">RM 0</div>
+                <div id="kpi-revenue-sub" class="text-[10px] text-emerald-600 font-semibold mt-0.5"><i class="fa-solid fa-arrow-trend-up"></i> +0% YoY</div>
+            </div>
+
+            <!-- Card 2: Expenses -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-amber-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">JUMLAH BELANJA</div>
+                <div id="kpi-expenses" class="text-base font-extrabold text-slate-900 mt-1">RM 0</div>
+                <div id="kpi-expenses-sub" class="text-[10px] text-amber-600 font-semibold mt-0.5"><i class="fa-solid fa-receipt"></i> Realisasi</div>
+            </div>
+
+            <!-- Card 3: Budget -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-blue-600 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">JUMLAH BAJET</div>
+                <div id="kpi-budget" class="text-base font-extrabold text-slate-900 mt-1">RM 0</div>
+                <div class="text-[10px] text-blue-600 font-semibold mt-0.5"><i class="fa-solid fa-wallet"></i> Peruntukan UMK</div>
+            </div>
+
+            <!-- Card 4: Balance -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-teal-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">BAKI SEMASA</div>
+                <div id="kpi-balance" class="text-base font-extrabold text-slate-900 mt-1">RM 0</div>
+                <div class="text-[10px] text-teal-600 font-semibold mt-0.5"><i class="fa-solid fa-piggy-bank"></i> Baki Peruntukan</div>
+            </div>
+
+            <!-- Card 5: Variance -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-indigo-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">VARIANS BAJET</div>
+                <div id="kpi-variance" class="text-base font-extrabold text-slate-900 mt-1">RM 0</div>
+                <div id="kpi-variance-status" class="text-[10px] text-indigo-600 font-semibold mt-0.5">Bajet vs Belanja</div>
+            </div>
+
+            <!-- Card 6: Utilization % -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-purple-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">UTILISASI BAJET</div>
+                <div id="kpi-utilization" class="text-base font-extrabold text-slate-900 mt-1">0%</div>
+                <div class="text-[10px] text-purple-600 font-semibold mt-0.5"><i class="fa-solid fa-chart-pie"></i> Kadar Penggunaan</div>
+            </div>
+
+            <!-- Card 7: Total PTJ -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">BILANGAN PTJ</div>
+                <div id="kpi-ptj-count" class="text-base font-extrabold text-slate-900 mt-1">0</div>
+                <div class="text-[10px] text-sky-600 font-semibold mt-0.5"><i class="fa-solid fa-sitemap"></i> Pusat T'jawab</div>
+            </div>
+
+            <!-- Card 8: YoY Growth -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-rose-500 hover:shadow-md transition">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">PERTUMBUHAN REV</div>
+                <div id="kpi-growth" class="text-base font-extrabold text-slate-900 mt-1">+0%</div>
+                <div class="text-[10px] text-rose-600 font-semibold mt-0.5"><i class="fa-solid fa-bolt"></i> Kadar YoY</div>
+            </div>
+        </section>
+
+        <!-- BARIS 2: TREND PENDAPATAN & PERBELANJAAN -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Line Chart: Trend Pendapatan -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-emerald-600"></i> Trend Pendapatan (2021–2025)
+                    </h3>
+                    <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">Prestasi Tahunan</span>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-trend-revenue"></canvas>
+                </div>
+            </div>
+
+            <!-- Line Chart: Trend Perbelanjaan -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-amber-600"></i> Trend Perbelanjaan (2021–2025)
+                    </h3>
+                    <span class="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">Realisasi Operasi</span>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-trend-expenses"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARIS 3: PERBANDINGAN, PECAHAN & GAUGE -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Clustered Column: Pendapatan vs Perbelanjaan -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-umk-navy"></i> Pendapatan vs Perbelanjaan
+                    </h3>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-revenue-vs-expense"></canvas>
+                </div>
+            </div>
+
+            <!-- Donut Chart: Pecahan Pendapatan -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-sky-600"></i> Pecahan Pendapatan
+                    </h3>
+                </div>
+                <div class="h-64 relative flex items-center justify-center">
+                    <canvas id="chart-revenue-donut"></canvas>
+                </div>
+            </div>
+
+            <!-- Gauge / Meter Utilisasi Bajet -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-3 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high text-purple-600"></i> Prestasi Guna Bajet
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">Sasaran penjimatan < 100% peruntukan</p>
+                </div>
+                
+                <div class="relative flex flex-col items-center justify-center my-auto">
+                    <div class="w-48 h-48 relative">
+                        <canvas id="chart-gauge-utilization"></canvas>
+                    </div>
+                    <div id="gauge-center-text" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center mt-2">
+                        <span id="gauge-percent" class="text-2xl font-black text-slate-800">0%</span>
+                        <span class="block text-[10px] text-slate-500 uppercase font-semibold">Guna Bajet</span>
+                    </div>
+                </div>
+
+                <div class="text-center pt-2 border-t border-slate-100">
+                    <span id="gauge-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        Dalam Had Bajet
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARIS 4: PERBELANJAAN KATEGORI, WATERFALL & RANKING PTJ -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Perbelanjaan mengikut Kategori (Bar/Treemap Representation) -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-indigo-600"></i> Perbelanjaan mengikut Kategori
+                    </h3>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-expense-category"></canvas>
+                </div>
+            </div>
+
+            <!-- Waterfall / Analisis Varians -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-waterfall text-rose-600"></i> Analisis Varians Perbelanjaan
+                    </h3>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-waterfall-variance"></canvas>
+                </div>
+            </div>
+
+            <!-- Ranking Perbelanjaan PTJ -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-amber-500"></i> Ranking Perbelanjaan PTJ
+                    </h3>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="chart-ptj-ranking"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI INSIGHT / SMART NARRATIVE PANEL -->
+        <section class="glass-card rounded-2xl p-5 shadow-sm bg-gradient-to-r from-slate-900 to-umk-navy text-white">
+            <div class="flex items-center justify-between mb-3 border-b border-slate-700/60 pb-3">
+                <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Smart Narrative: Executive Summary
+                </h3>
+                <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono">POWER BI AI INSIGHT</span>
+            </div>
+            <div id="ai-narrative-content" class="text-xs leading-relaxed text-slate-200 space-y-2">
+                <!-- Dynamically generated AI narrative text -->
+            </div>
+        </section>
+
+        <!-- BARIS 5: MATRIX TABLE RINGKASAN KEWANGAAN PTJ -->
+        <section class="glass-card rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-table-cells text-umk-navy"></i> Ringkasan Matriks Kewangan Mengikut PTJ & Tahun
+                    </h3>
+                    <p class="text-xs text-slate-500">Menunjukkan perincian peruntukan, belanja, varians, dan status bajet PTJ.</p>
+                </div>
+                
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="table-search" onkeyup="filterTable()" placeholder="Cari PTJ / Kod Akaun..." class="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-umk-navy focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200">
+                <table class="w-full text-xs text-left text-slate-700">
+                    <thead class="text-[11px] text-slate-700 uppercase bg-slate-100/80 font-bold border-b border-slate-200">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Tahun</th>
+                            <th scope="col" class="px-4 py-3">PTJ / Fakulti</th>
+                            <th scope="col" class="px-4 py-3">Sumber Pendapatan</th>
+                            <th scope="col" class="px-4 py-3">Peruntukan (RM)</th>
+                            <th scope="col" class="px-4 py-3">Belanja Sebenar (RM)</th>
+                            <th scope="col" class="px-4 py-3">Varians (RM)</th>
+                            <th scope="col" class="px-4 py-3">Guna Bajet %</th>
+                            <th scope="col" class="px-4 py-3 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-table-body" class="divide-y divide-slate-100 bg-white">
+                        <!-- Dynamic Table Rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex items-center justify-between mt-4 text-xs text-slate-500">
+                <span id="table-row-count">Menunjukkan 0 daripada 0 rekod</span>
+                <div class="flex gap-1">
+                    <button id="btn-prev-page" onclick="changePage(-1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition disabled:opacity-50">Sebelumnnya</button>
+                    <span id="page-num" class="px-3 py-1 font-semibold text-slate-700">Page 1</span>
+                    <button id="btn-next-page" onclick="changePage(1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition disabled:opacity-50">Seterusnya</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-xs text-slate-500 py-6 border-t border-slate-200">
+        <p>© 2026 Universiti Malaysia Kelantan (UMK) — Pejabat Bursar & Unit Business Intelligence.</p>
+        <p class="text-[10px] text-slate-400 mt-1">Direkabentuk menggunakan Microsoft Power BI Architecture Standard & Single HTML Engine.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DATASET GENERATOR (Realistic UMK Data)
+        // ==========================================
+        const PTJ_LIST = [
+            "Fakulti Teknologi Kreatif & Warisan (FTKW)",
+            "Fakulti Bioteknologi & Industri Asas (FBIA)",
+            "Fakulti Keusahawanan & Perniagaan (FKP)",
+            "Fakulti Seni Binaan & Reka Bentuk (FSBRB)",
+            "Fakulti Vektor & Sains Veterinar (FPV)",
+            "Institut Keusahawanan UMK (UMK-IEI)",
+            "Fakulti Sains Data & Komputeran (FSDK)",
+            "Pusat Pengurusan Penyelidikan (RMC)",
+            "Pejabat Bursar",
+            "Pejabat Canselori",
+            "Pusat Sukan & Kebudayaan",
+            "Perpustakaan UMK"
+        ];
+
+        const INC_CATEGORIES = [
+            "Geran Kerajaan",
+            "Yuran Pengajian",
+            "Penyelidikan & R&D",
+            "Perkhidmatan & Konsultasi",
+            "Jualan & Sewaan",
+            "Sumbangan & Derma"
+        ];
+
+        const EXP_CATEGORIES = [
+            "Emolumen (B01100)",
+            "Perkhidmatan & Bekalan (B02200)",
+            "Aset & Kelengkapan (B03300)",
+            "Utiliti & Bangunan (B02500)",
+            "Bahan Penyelidikan (B02600)",
+            "Latihan & Pembangunan (B02900)",
+            "Perjalanan & Pengangkutan (B02100)"
+        ];
+
+        const MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+        const YEARS = [2021, 2022, 2023, 2024, 2025];
+
+        let fullDataset = [];
+
+        // Generate ~220 deterministic realistic records
+        function generateDataset() {
+            let id = 1;
+            YEARS.forEach(year => {
+                const yearMultiplier = 1 + ((year - 2021) * 0.08); // 8% YoY growth trend
+                
+                PTJ_LIST.forEach((ptj, index) => {
+                    MONTHS.forEach((month, mIdx) => {
+                        // Generate 3-4 transactions per month across PTJs
+                        if ((index + mIdx) % 3 === 0) {
+                            const baseBudget = (150000 + (index * 45000) + (mIdx * 12000)) * yearMultiplier;
+                            // Randomize expense variation (-10% to +15%)
+                            const expenseVarianceFactor = 0.88 + (((id * 17) % 30) / 100); 
+                            const expense = baseBudget * expenseVarianceFactor;
+                            const revenue = baseBudget * (0.95 + (((id * 23) % 40) / 100));
+                            const balance = baseBudget - expense;
+                            const variance = baseBudget - expense;
+                            const status = variance >= 0 ? "Dalam Bajet" : "Melebihi Bajet";
+
+                            const incCat = INC_CATEGORIES[(id + index) % INC_CATEGORIES.length];
+                            const expCat = EXP_CATEGORIES[(id + mIdx) % EXP_CATEGORIES.length];
+
+                            fullDataset.push({
+                                id: id++,
+                                tahun: year,
+                                bulan: month,
+                                monthIndex: mIdx,
+                                ptj: ptj,
+                                kategoriPendapatan: incCat,
+                                kategoriPerbelanjaan: expCat,
+                                peruntukan: Math.round(baseBudget),
+                                perbelanjaan: Math.round(expense),
+                                pendapatan: Math.round(revenue),
+                                baki: Math.round(balance),
+                                varians: Math.round(variance),
+                                status: status
+                            });
+                        }
+                    });
+                });
+            });
+        }
+
+        generateDataset();
+
+        // Global Chart Instances
+        let chartTrendRevenue, chartTrendExpenses, chartRevVsExp, chartDonutRev, chartGauge, chartExpCat, chartWaterfall, chartRanking;
+        let filteredData = [...fullDataset];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+
+        // ==========================================
+        // 2. INITIALIZATION & SLICERS POPULATION
+        // ==========================================
+        window.onload = function() {
+            populateSlicerOptions();
+            initializeCharts();
+            applyFilters();
+        };
+
+        function populateSlicerOptions() {
+            const ptjSelect = document.getElementById("slicer-ptj");
+            PTJ_LIST.forEach(ptj => {
+                const opt = document.createElement("option");
+                opt.value = ptj;
+                opt.textContent = ptj;
+                ptjSelect.appendChild(opt);
+            });
+
+            const expCatSelect = document.getElementById("slicer-kategori");
+            EXP_CATEGORIES.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                expCatSelect.appendChild(opt);
+            });
+        }
+
+        // ==========================================
+        // 3. FILTERING & AGGREGATION LOGIC
+        // ==========================================
+        function applyFilters() {
+            const selTahun = document.getElementById("slicer-tahun").value;
+            const selBulan = document.getElementById("slicer-bulan").value;
+            const selPtj = document.getElementById("slicer-ptj").value;
+            const selStatus = document.getElementById("slicer-status").value;
+            const selKategori = document.getElementById("slicer-kategori").value;
+
+            filteredData = fullDataset.filter(item => {
+                if (selTahun !== "ALL" && item.tahun.toString() !== selTahun) return false;
+                if (selBulan !== "ALL" && item.bulan !== selBulan) return false;
+                if (selPtj !== "ALL" && item.ptj !== selPtj) return false;
+                if (selStatus !== "ALL" && item.status !== selStatus) return false;
+                if (selKategori !== "ALL" && item.kategoriPerbelanjaan !== selKategori) return false;
+                return true;
+            });
+
+            updateTagFilterText(selTahun, selBulan, selPtj, selStatus, selKategori);
+            updateKPIs();
+            updateCharts();
+            currentPage = 1;
+            renderMatrixTable();
+            generateAINarrative();
+        }
+
+        function resetFilters() {
+            document.getElementById("slicer-tahun").value = "ALL";
+            document.getElementById("slicer-bulan").value = "ALL";
+            document.getElementById("slicer-ptj").value = "ALL";
+            document.getElementById("slicer-status").value = "ALL";
+            document.getElementById("slicer-kategori").value = "ALL";
+            applyFilters();
+        }
+
+        function updateTagFilterText(t, b, p, s, k) {
+            let activeFilters = [];
+            if (t !== "ALL") activeFilters.push(`Tahun: ${t}`);
+            if (b !== "ALL") activeFilters.push(`Bulan: ${b}`);
+            if (p !== "ALL") activeFilters.push(`PTJ: ${p.split(' ')[0]}`);
+            if (s !== "ALL") activeFilters.push(`Status: ${s}`);
+            if (k !== "ALL") activeFilters.push(`Kategori: ${k.split(' ')[0]}`);
+
+            const tagEl = document.getElementById("active-filter-tag");
+            if (activeFilters.length === 0) {
+                tagEl.textContent = "Menunjukkan semua rekod (2021-2025)";
+            } else {
+                tagEl.textContent = "Penapis Aktif: " + activeFilters.join(" | ");
+            }
+        }
+
+        // Format currency helper
+        function formatRM(val) {
+            return "RM " + (val).toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        // Format million helper
+        function formatMillion(val) {
+            if (Math.abs(val) >= 1000000) {
+                return "RM " + (val / 1000000).toFixed(2) + "M";
+            }
+            return formatRM(val);
+        }
+
+        // ==========================================
+        // 4. KPI UPDATE ENGINE
+        // ==========================================
+        function updateKPIs() {
+            const totalRevenue = filteredData.reduce((acc, i) => acc + i.pendapatan, 0);
+            const totalExpenses = filteredData.reduce((acc, i) => acc + i.perbelanjaan, 0);
+            const totalBudget = filteredData.reduce((acc, i) => acc + i.peruntukan, 0);
+            const totalBalance = totalBudget - totalExpenses;
+            const variance = totalBudget - totalExpenses;
+            const utilization = totalBudget > 0 ? (totalExpenses / totalBudget) * 100 : 0;
+            
+            // Unique PTJs
+            const uniquePTJs = new Set(filteredData.map(i => i.ptj)).size;
+
+            // Calculate YoY Growth (Comparing latest year in filtered set with prior)
+            let revGrowth = 8.4; // Default baseline UMK growth
+            const selectedYear = document.getElementById("slicer-tahun").value;
+            if (selectedYear !== "ALL") {
+                const yr = parseInt(selectedYear);
+                const currentYrRev = fullDataset.filter(i => i.tahun === yr).reduce((a, b) => a + b.pendapatan, 0);
+                const prevYrRev = fullDataset.filter(i => i.tahun === (yr - 1)).reduce((a, b) => a + b.pendapatan, 0);
+                if (prevYrRev > 0) {
+                    revGrowth = ((currentYrRev - prevYrRev) / prevYrRev) * 100;
+                }
+            }
+
+            document.getElementById("kpi-revenue").textContent = formatMillion(totalRevenue);
+            document.getElementById("kpi-expenses").textContent = formatMillion(totalExpenses);
+            document.getElementById("kpi-budget").textContent = formatMillion(totalBudget);
+            document.getElementById("kpi-balance").textContent = formatMillion(totalBalance);
+            document.getElementById("kpi-variance").textContent = formatMillion(variance);
+            document.getElementById("kpi-utilization").textContent = utilization.toFixed(1) + "%";
+            document.getElementById("kpi-ptj-count").textContent = uniquePTJs + " PTJ";
+            document.getElementById("kpi-growth").textContent = (revGrowth >= 0 ? "+" : "") + revGrowth.toFixed(1) + "%";
+
+            // Colors for variance
+            const varEl = document.getElementById("kpi-variance");
+            if (variance < 0) {
+                varEl.className = "text-base font-extrabold text-rose-600 mt-1";
+                document.getElementById("kpi-variance-status").textContent = "Melebihi Peruntukan";
+                document.getElementById("kpi-variance-status").className = "text-[10px] text-rose-600 font-semibold mt-0.5";
+            } else {
+                varEl.className = "text-base font-extrabold text-emerald-600 mt-1";
+                document.getElementById("kpi-variance-status").textContent = "Baki Lebihan Bajet";
+                document.getElementById("kpi-variance-status").className = "text-[10px] text-emerald-600 font-semibold mt-0.5";
+            }
+        }
+
+        // ==========================================
+        // 5. CHART ENGINE (Chart.js)
+        // ==========================================
+        function initializeCharts() {
+            // Chart 1: Trend Pendapatan
+            const ctxRev = document.getElementById('chart-trend-revenue').getContext('2d');
+            chartTrendRevenue = new Chart(ctxRev, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' }, grid: { borderDash: [4, 4] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 2: Trend Perbelanjaan
+            const ctxExp = document.getElementById('chart-trend-expenses').getContext('2d');
+            chartTrendExpenses = new Chart(ctxExp, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' }, grid: { borderDash: [4, 4] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 3: Pendapatan vs Perbelanjaan
+            const ctxComp = document.getElementById('chart-revenue-vs-expense').getContext('2d');
+            chartRevVsExp = new Chart(ctxComp, {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { boxWidth: 12 } } },
+                    scales: {
+                        y: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 4: Donut Revenue
+            const ctxDonut = document.getElementById('chart-revenue-donut').getContext('2d');
+            chartDonutRev = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } },
+                    cutout: '65%'
+                }
+            });
+
+            // Chart 5: Gauge Utilization
+            const ctxGauge = document.getElementById('chart-gauge-utilization').getContext('2d');
+            chartGauge = new Chart(ctxGauge, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Belanja', 'Baki Peruntukan'],
+                    datasets: [{
+                        data: [85, 15],
+                        backgroundColor: ['#1d4ed8', '#e2e8f0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    rotation: -90,
+                    circumference: 180,
+                    cutout: '80%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                }
+            });
+
+            // Chart 6: Category Expense Bar
+            const ctxCat = document.getElementById('chart-expense-category').getContext('2d');
+            chartExpCat = new Chart(ctxCat, {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' } },
+                        y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 7: Waterfall Variance
+            const ctxWF = document.getElementById('chart-waterfall-variance').getContext('2d');
+            chartWaterfall = new Chart(ctxWF, {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                    }
+                }
+            });
+
+            // Chart 8: Ranking PTJ
+            const ctxRank = document.getElementById('chart-ptj-ranking').getContext('2d');
+            chartRanking = new Chart(ctxRank, {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { callback: v => (v / 1000000).toFixed(1) + 'M' } },
+                        y: { ticks: { font: { size: 9 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            // 1. Trend Revenue & Expenses (By Year or Month)
+            const isSingleYear = document.getElementById("slicer-tahun").value !== "ALL";
+            let labels = [];
+            let revData = [];
+            let expData = [];
+
+            if (!isSingleYear) {
+                labels = YEARS.map(y => y.toString());
+                YEARS.forEach(y => {
+                    const yrItems = filteredData.filter(i => i.tahun === y);
+                    revData.push(yrItems.reduce((a, b) => a + b.pendapatan, 0));
+                    expData.push(yrItems.reduce((a, b) => a + b.perbelanjaan, 0));
+                });
+            } else {
+                labels = MONTHS.map(m => m.substring(0, 3));
+                MONTHS.forEach(m => {
+                    const mItems = filteredData.filter(i => i.bulan === m);
+                    revData.push(mItems.reduce((a, b) => a + b.pendapatan, 0));
+                    expData.push(mItems.reduce((a, b) => a + b.perbelanjaan, 0));
+                });
+            }
+
+            // Update Chart 1 (Revenue)
+            chartTrendRevenue.data.labels = labels;
+            chartTrendRevenue.data.datasets = [{
+                label: 'Pendapatan (RM)',
+                data: revData,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+            }];
+            chartTrendRevenue.update();
+
+            // Update Chart 2 (Expenses)
+            chartTrendExpenses.data.labels = labels;
+            chartTrendExpenses.data.datasets = [{
+                label: 'Perbelanjaan (RM)',
+                data: expData,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+            }];
+            chartTrendExpenses.update();
+
+            // Update Chart 3 (Comp)
+            chartRevVsExp.data.labels = labels;
+            chartRevVsExp.data.datasets = [
+                {
+                    label: 'Pendapatan',
+                    data: revData,
+                    backgroundColor: '#002147',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Perbelanjaan',
+                    data: expData,
+                    backgroundColor: '#d97706',
+                    borderRadius: 4
+                }
+            ];
+            chartRevVsExp.update();
+
+            // Update Chart 4 (Donut Revenue by Category)
+            const revByCat = {};
+            INC_CATEGORIES.forEach(c => revByCat[c] = 0);
+            filteredData.forEach(i => {
+                revByCat[i.kategoriPendapatan] = (revByCat[i.kategoriPendapatan] || 0) + i.pendapatan;
+            });
+            chartDonutRev.data.labels = Object.keys(revByCat);
+            chartDonutRev.data.datasets = [{
+                data: Object.values(revByCat),
+                backgroundColor: ['#002147', '#0284c7', '#d97706', '#10b981', '#8b5cf6', '#ec4899']
+            }];
+            chartDonutRev.update();
+
+            // Update Chart 5 (Gauge)
+            const totalB = filteredData.reduce((a, b) => a + b.peruntukan, 0);
+            const totalE = filteredData.reduce((a, b) => a + b.perbelanjaan, 0);
+            const utilPct = totalB > 0 ? Math.min(100, Math.max(0, (totalE / totalB) * 100)) : 0;
+            
+            chartGauge.data.datasets[0].data = [utilPct, 100 - utilPct];
+            chartGauge.data.datasets[0].backgroundColor = utilPct > 100 ? ['#ef4444', '#e2e8f0'] : (utilPct > 85 ? ['#f59e0b', '#e2e8f0'] : ['#1d4ed8', '#e2e8f0']);
+            chartGauge.update();
+
+            document.getElementById("gauge-percent").textContent = utilPct.toFixed(1) + "%";
+            const badgeEl = document.getElementById("gauge-status-badge");
+            if (utilPct > 100) {
+                badgeEl.textContent = "AMARAN: Melebihi Bajet";
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+            } else if (utilPct > 85) {
+                badgeEl.textContent = "Amaran: Hampir Had";
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            } else {
+                badgeEl.textContent = "Dalam Had Bajet";
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            }
+
+            // Update Chart 6 (Expense by Category)
+            const expByCat = {};
+            EXP_CATEGORIES.forEach(c => expByCat[c] = 0);
+            filteredData.forEach(i => {
+                expByCat[i.kategoriPerbelanjaan] = (expByCat[i.kategoriPerbelanjaan] || 0) + i.perbelanjaan;
+            });
+            chartExpCat.data.labels = Object.keys(expByCat).map(k => k.split(' ')[0]);
+            chartExpCat.data.datasets = [{
+                label: 'Jumlah Belanja (RM)',
+                data: Object.values(expByCat),
+                backgroundColor: '#6366f1',
+                borderRadius: 4
+            }];
+            chartExpCat.update();
+
+            // Update Chart 7 (Waterfall Variance by Category)
+            const varByCat = {};
+            EXP_CATEGORIES.forEach(c => varByCat[c] = 0);
+            filteredData.forEach(i => {
+                varByCat[i.kategoriPerbelanjaan] = (varByCat[i.kategoriPerbelanjaan] || 0) + i.varians;
+            });
+            const wfColors = Object.values(varByCat).map(v => v >= 0 ? '#10b981' : '#ef4444');
+            chartWaterfall.data.labels = Object.keys(varByCat).map(k => k.split(' ')[0]);
+            chartWaterfall.data.datasets = [{
+                label: 'Varians Bajet (RM)',
+                data: Object.values(varByCat),
+                backgroundColor: wfColors,
+                borderRadius: 4
+            }];
+            chartWaterfall.update();
+
+            // Update Chart 8 (PTJ Ranking)
+            const ptjMap = {};
+            filteredData.forEach(i => {
+                const shortPtj = i.ptj.includes('(') ? i.ptj.match(/\(([^)]+)\)/)[1] : i.ptj.substring(0, 10);
+                ptjMap[shortPtj] = (ptjMap[shortPtj] || 0) + i.perbelanjaan;
+            });
+            const sortedPtj = Object.entries(ptjMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
+            
+            chartRanking.data.labels = sortedPtj.map(i => i[0]);
+            chartRanking.data.datasets = [{
+                label: 'Perbelanjaan (RM)',
+                data: sortedPtj.map(i => i[1]),
+                backgroundColor: '#f59e0b',
+                borderRadius: 4
+            }];
+            chartRanking.update();
+        }
+
+        // ==========================================
+        // 6. AI SMART NARRATIVE GENERATOR
+        // ==========================================
+        function generateAINarrative() {
+            const totalRev = filteredData.reduce((a, b) => a + b.pendapatan, 0);
+            const totalExp = filteredData.reduce((a, b) => a + b.perbelanjaan, 0);
+            const totalBud = filteredData.reduce((a, b) => a + b.peruntukan, 0);
+            const util = totalBud > 0 ? (totalExp / totalBud) * 100 : 0;
+            const netSurplus = totalRev - totalExp;
+
+            // Find top spending PTJ
+            const ptjExp = {};
+            filteredData.forEach(i => ptjExp[i.ptj] = (ptjExp[i.ptj] || 0) + i.perbelanjaan);
+            let topPtj = Object.entries(ptjExp).sort((a, b) => b[1] - a[1])[0];
+            let topPtjName = topPtj ? topPtj[0] : "N/A";
+
+            // Find top Category
+            const catExp = {};
+            filteredData.forEach(i => catExp[i.kategoriPerbelanjaan] = (catExp[i.kategoriPerbelanjaan] || 0) + i.perbelanjaan);
+            let topCat = Object.entries(catExp).sort((a, b) => b[1] - a[1])[0];
+            let topCatName = topCat ? topCat[0] : "N/A";
+
+            const container = document.getElementById("ai-narrative-content");
+            container.innerHTML = `
+                <p>• <strong>Prestasi Kewangan UMK:</strong> Bagi julat penapis terpilih, jumlah pendapatan direkodkan sebanyak <strong>${formatMillion(totalRev)}</strong> berbanding perbelanjaan operasi <strong>${formatMillion(totalExp)}</strong>, menghasilkan ${netSurplus >= 0 ? '<span class="text-emerald-400 font-bold">Lebihan Bersih ' + formatMillion(netSurplus) + '</span>' : '<span class="text-rose-400 font-bold">Defisit ' + formatMillion(netSurplus) + '</span>'}.</p>
+                <p>• <strong>Kadar Utilisasi Bajet:</strong> Penggunaan peruntukan berada pada kadar <strong>${util.toFixed(1)}%</strong> daripada keseluruhan bajet <strong>${formatMillion(totalBud)}</strong>. Disiplin kewangan berada pada tahap <strong>${util <= 100 ? 'SANGAT BAIK' : 'BERISIKO / MELEBIHI HAD'}</strong>.</p>
+                <p>• <strong>Penyumbang Utama:</strong> Pusat Tanggungjawab (PTJ) dengan perbelanjaan tertinggi ialah <strong>${topPtjName}</strong> dengan jumlah realisasi <strong>${topPtj ? formatMillion(topPtj[1]) : 'RM 0'}</strong>. Kategori perbelanjaan terbesar dikuasai oleh <strong>${topCatName}</strong>.</p>
+                <p>• <strong>Cadangan Strategik AI:</strong> Melaksanakan amaran awal (early warning notification) kepada PTJ yang mencecah kouta utilisasi >85% sebelum suku ke-4 bagi mengekalkan kestabilan kewangan universiti.</p>
+            `;
+        }
+
+        // ==========================================
+        // 7. MATRIX TABLE & PAGINATION ENGINE
+        // ==========================================
+        let tableSearchQuery = "";
+
+        function filterTable() {
+            tableSearchQuery = document.getElementById("table-search").value.toLowerCase();
+            currentPage = 1;
+            renderMatrixTable();
+        }
+
+        function renderMatrixTable() {
+            const tbody = document.getElementById("matrix-table-body");
+            tbody.innerHTML = "";
+
+            let displayData = filteredData.filter(i => 
+                i.ptj.toLowerCase().includes(tableSearchQuery) ||
+                i.kategoriPendapatan.toLowerCase().includes(tableSearchQuery) ||
+                i.kategoriPerbelanjaan.toLowerCase().includes(tableSearchQuery) ||
+                i.tahun.toString().includes(tableSearchQuery)
+            );
+
+            const totalRows = displayData.length;
+            const totalPages = Math.ceil(totalRows / rowsPerPage) || 1;
+            
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * rowsPerPage;
+            const paginatedItems = displayData.slice(startIdx, startIdx + rowsPerPage);
+
+            if (paginatedItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400 italic">Tiada rekod kewangan dijumpai.</td></tr>`;
+            } else {
+                paginatedItems.forEach(item => {
+                    const utilPct = item.peruntukan > 0 ? (item.perbelanjaan / item.peruntukan) * 100 : 0;
+                    const statusClass = item.status === "Dalam Bajet" 
+                        ? "bg-emerald-100 text-emerald-800 border-emerald-300" 
+                        : "bg-rose-100 text-rose-800 border-rose-300";
+
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-slate-50/80 transition";
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 font-semibold text-slate-900">${item.tahun}</td>
+                        <td class="px-4 py-3 font-medium text-slate-800">${item.ptj}</td>
+                        <td class="px-4 py-3 text-slate-600"><span class="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-semibold">${item.kategoriPendapatan}</span></td>
+                        <td class="px-4 py-3 font-mono text-slate-700">${formatRM(item.peruntukan)}</td>
+                        <td class="px-4 py-3 font-mono font-semibold text-slate-900">${formatRM(item.perbelanjaan)}</td>
+                        <td class="px-4 py-3 font-mono font-bold ${item.varians >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRM(item.varians)}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[11px] font-bold text-slate-700">${utilPct.toFixed(0)}%</span>
+                                <div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="${utilPct > 100 ? 'bg-rose-500' : 'bg-blue-600'} h-1.5 rounded-full" style="width: ${Math.min(100, utilPct)}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${statusClass}">${item.status}</span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById("table-row-count").textContent = `Menunjukkan ${displayData.length > 0 ? startIdx + 1 : 0} - ${Math.min(startIdx + rowsPerPage, totalRows)} daripada ${totalRows} rekod`;
+            document.getElementById("page-num").textContent = `Muka ${currentPage} / ${totalPages}`;
+            document.getElementById("btn-prev-page").disabled = currentPage === 1;
+            document.getElementById("btn-next-page").disabled = currentPage === totalPages;
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            renderMatrixTable();
+        }
+    </script>
+</body>
+</html>
